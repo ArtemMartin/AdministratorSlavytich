@@ -14,6 +14,22 @@ public class OzExcelStore {
     private static final String FILE = "oz.xlsx";
     private final Map<String, OzRecord> records = new LinkedHashMap<>();
 
+    /** Полный сброс: чистим память и удаляем файл */
+    public void reset() {
+        records.clear();
+        File file = new File(FILE);
+        if (file.exists()) {
+            boolean deleted = file.delete();
+            if (!deleted) {
+                System.out.println("Не удалось удалить " + FILE
+                        + " — возможно, файл открыт в Excel");
+            }
+        }
+        // Создаём пустую таблицу с шапкой, чтобы файл сразу был валидным
+        save();
+        System.out.println("Таблица сброшена");
+    }
+
     // Читаем существующий файл при старте, чтобы не потерять историю
     public void load() {
         File file = new File(FILE);

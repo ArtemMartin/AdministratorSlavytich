@@ -1,6 +1,7 @@
 package org.example;
 
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 import java.util.logging.Logger;
 
@@ -11,10 +12,12 @@ public class Main {
         OzExcelStore store = new OzExcelStore();
         store.load(); // читаем существующий oz.xlsx, если он есть
         try {
+            MyGroupBot bot=new MyGroupBot(store);
             TelegramBotsLongPollingApplication botsApplication =
                     new TelegramBotsLongPollingApplication();
-            botsApplication.registerBot("6240157156:AAHgh9jXYU9lfkkOlEyA3YiTlUFc-OHSN90", new MyGroupBot(store));
-            System.out.println("Бот запущен!");
+            botsApplication.registerBot("6240157156:AAHgh9jXYU9lfkkOlEyA3YiTlUFc-OHSN90", bot);
+            bot.startRetryQueue();
+            System.out.println("Бот запущен!(Для сброса таблицы отправить боту команду - /reset)");
             Thread.currentThread().join(); // держим процесс живым — бот опрашивает Telegram
         } catch (Exception e) {
             Logger.getLogger(Main.class.getName()).info(e.getMessage());
