@@ -98,17 +98,29 @@ public class OzExcelStore {
             dataCellStyle.setFont(dataFont);
             dataCellStyle.setAlignment(HorizontalAlignment.CENTER);
             dataCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-            dataCellStyle.setIndention((short) 2);
             dataCellStyle.setBorderTop(BorderStyle.THIN);
             dataCellStyle.setBorderBottom(BorderStyle.THIN);
             dataCellStyle.setBorderLeft(BorderStyle.THIN);
             dataCellStyle.setBorderRight(BorderStyle.THIN);
 
+            // Стиль шапки: та же центровка и рамки, но жирный шрифт и повыше строка
+            Font headerFont = wb.createFont();
+            headerFont.setFontHeightInPoints((short) 16);
+            headerFont.setFontName("Bahnschrift Light");
+            headerFont.setBold(true);
+
+            CellStyle headerStyle = wb.createCellStyle();
+            headerStyle.cloneStyleFrom(dataCellStyle); // переносим выравнивание и рамки
+            headerStyle.setFont(headerFont);
+
             Row header = sheet.createRow(0);
+            header.setHeightInPoints(24); // шапка заметно выше данных
             for (int i = 0; i < headers.length; i++) {
-                header.createCell(i).setCellValue(headers[i]);
-                header.getCell(i).setCellStyle(dataCellStyle);
+                Cell cell = header.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
             }
+
             int rowNum = 1;
             for (OzRecord r : records.values()) {
                 Row row = sheet.createRow(rowNum);
@@ -119,17 +131,16 @@ public class OzExcelStore {
                 row.createCell(4).setCellValue(r.getTipSnar());
                 row.createCell(5).setCellValue(r.getRashodPodano());
                 row.createCell(6).setCellValue(r.getRashodFact());
-                rowNum++;
                 for (int i = 0; i < headers.length; i++) {
                     row.getCell(i).setCellStyle(dataCellStyle);
                 }
+                rowNum++;
             }
 
-            // Автоподбор ширины столбцов (опционально, но красиво)
+            //выравниваем по ширине
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
             }
-
             try (FileOutputStream out = new FileOutputStream(FILE)) {
                 wb.write(out);
             }
